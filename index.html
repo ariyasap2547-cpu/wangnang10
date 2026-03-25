@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>เทศกาลภาพยนตร์วังหนัง ครั้งที่ 10</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        :root {
+            /* 🔴 สีแดงตามที่คุณต้องการเป๊ะๆ */
+            --main-red: #8F0C0C; 
+            --oscar-gold: #D4AF37; 
+            --cinema-black: #111111; 
+            --cinema-gray: #1A1A1A; 
+        }
+
+        body {
+            background-color: var(--cinema-black);
+            background-image: radial-gradient(circle at center, #222 0%, #111 100%);
+            color: #EEEEEE;
+        }
+
+        .dragging {
+            opacity: 0.3;
+            border: 2px dashed var(--oscar-gold) !important;
+            transform: scale(1.05);
+        }
+
+        .min-h-zone {
+            min-height: 180px;
+        }
+
+        input[type="time"] {
+            background-color: var(--cinema-gray);
+            border: 1px solid var(--oscar-gold);
+            color: var(--oscar-gold);
+            border-radius: 4px;
+            padding: 2px 4px;
+            font-weight: bold;
+        }
+
+        input[type="time"]::-webkit-calendar-picker-indicator {
+            filter: invert(70%) sepia(50%) saturate(1000%) hue-rotate(10deg) brightness(100%) contrast(100%);
+            cursor: pointer;
+        }
+
+        @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600&family=Sarabun:wght@400;600&display=swap');
+        .oscar-title { font-family: 'Cinzel', serif; }
+        .sarabun-font { font-family: 'Sarabun', sans-serif; }
+    </style>
+</head>
+<body class="p-6 sarabun-font">
+
+    <header class="mb-8 text-center p-6 rounded-xl shadow-lg border-b-4 flex flex-col justify-center items-center" style="background-color: var(--main-red); border-color: var(--oscar-gold);">
+        <div class="oscar-title text-3xl md:text-4xl font-bold mb-2 tracking-widest" style="color: var(--oscar-gold); text-shadow: 1px 1px 3px rgba(0,0,0,0.6);">
+            10th WANGNANG FILM FESTIVAL
+        </div>
+        <h1 class="text-xl md:text-2xl font-semibold text-white mb-1 drop-shadow-md">เทศกาลภาพยนตร์วังหนัง ครั้งที่ 10</h1>
+        <p class="text-sm tracking-wider text-gray-200">Major Cineplex Lotus's Salaya</p>
+    </header>
+
+    <div class="flex flex-col lg:flex-row gap-6">
+        <div class="w-full lg:w-1/4 p-5 rounded-2xl shadow-xl border border-gray-800" style="background-color: #050505;">
+            
+            <div class="mb-4">
+                <h2 class="text-xl font-bold flex justify-between items-center oscar-title" style="color: var(--oscar-gold);">
+                    <span>📌 รายชื่อภาพยนตร์</span>
+                    <span id="unassigned-count" class="bg-gray-800 text-xs px-3 py-1 rounded-full text-gray-300 border border-gray-700">16 เรื่อง</span>
+                </h2>
+                <p class="text-[12px] text-gray-400 mt-1 italic">(อัพเดตข้อมูล ณ วันที่ 19/03/2026)</p>
+            </div>
+
+            <div id="pool" class="min-h-zone flex flex-col gap-3 p-1" ondragover="allowDrop(event)" ondrop="drop(event, 'pool')">
+                </div>
+        </div>
+
+        <div id="rounds-container" class="w-full lg:w-3/4 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+             </div>
+    </div>
+
+    <div class="mt-10 text-center">
+        <button onclick="resetBoard()" class="px-6 py-2.5 inline-flex items-center justify-center gap-2 rounded-full oscar-title font-bold text-sm shadow-lg border-2 transition-all duration-300 hover:scale-105 group" style="background-color: var(--oscar-gold); color: black; border-color: var(--oscar-gold);">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 transform transition-transform duration-500 group-hover:-rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            ล้างกระดานทั้งหมด
+        </button>
+    </div>
+
+    <script>
+        // ข้อมูลภาพยนตร์
+        const movies = [
+            { title: "Lusso & Piero", time: "15:05", prod: "Cloudframe Studio" },
+            { title: "ฮอยขวัญ", time: "15:00", prod: "Zumzam.production" },
+            { title: "คนเก็บขยะ", time: "15:00", prod: "Out Class" },
+            { title: "ขนิษฐา", time: "20:48", prod: "Serendip production" },
+            { title: "เยาว์ fifteen,still youth", time: "30:00", prod: "Deethangtakun" },
+            { title: "Momories (วิมารดา)​", time: "30:00", prod: "105​ Production" },
+            { title: "The Coraeth เดอะ โคแรธ", time: "30:00", prod: "Genzai Picture" },
+            { title: "เชิด", time: "29:47", prod: "MUD" }, 
+            { title: "The Last Secret รักนี้มีราก", time: "32:27", prod: "Lanfilm" }, 
+            { title: "JOE THE BROKE AND THE BLACK GLASSES", time: "30:01", prod: "แสงมาลี film" },
+            { title: "Echoes Of Pain", time: "30:01", prod: "Echo Film Production" }, 
+            { title: "Blue's Redemption", time: "30:00", prod: "WeCrazy Company" },
+            { title: "ลาละ บาย..", time: "30:00", prod: "PHNS" },
+            { title: "UNDER THE SAME ROOF", time: "45:00", prod: "FINE FILM PRODUCTION" },
+            { title: "UNEARTH", time: "44:27", prod: "MMRS PRODUCTION" },
+            { title: "บ้านใหญ่", time: "44:54", prod: "ODYSSEY" }
+        ];
+
+        // ข้อมูลรอบฉาย
+        const scheduleData = [
+            { start: "10:45", end: "12:00" }, 
+            { start: "12:15", end: "14:00" }, 
+            { start: "14:15", end: "16:00" }, 
+            { start: "16:15", end: "18:00" }, 
+            { start: "18:45", end: "21:00" }  
+        ];
+
+        function mmssToSeconds(timeStr) {
+            const parts = timeStr.toString().split(':');
+            return (parseInt(parts[0]) * 60) + parseInt(parts[1]);
+        }
+
+        function hhmmssToSeconds(timeStr) {
+            const parts = timeStr.split(':').map(Number);
+            return (parts[0] * 3600) + (parts[1] * 60) + parts[2];
+        }
+
+        // ฟังก์ชันสร้างการ์ดหนังฝั่งซ้าย
+        function renderMovies() {
+            const pool = document.getElementById('pool');
+            let html = '';
+            movies.sort((a, b) => mmssToSeconds(a.time) - mmssToSeconds(b.time));
+
+            movies.forEach((movie, index) => {
+                const totalSecs = mmssToSeconds(movie.time);
+                const mins = totalSecs / 60;
+                let colorClass = ""; let badgeClass = "";
+                
+                if (mins < 20) {
+                    colorClass = "border-l-4 border-l-emerald-500"; badgeClass = "bg-emerald-900 bg-opacity-40 text-emerald-400 border-emerald-700";
+                } else if (mins < 29) {
+                    colorClass = "border-l-4 border-l-blue-500"; badgeClass = "bg-blue-900 bg-opacity-40 text-blue-400 border-blue-700";
+                } else if (mins < 40) {
+                    colorClass = "border-l-4 border-l-purple-500"; badgeClass = "bg-purple-900 bg-opacity-40 text-purple-400 border-purple-700";
+                } else {
+                    colorClass = "border-l-4 border-l-rose-500"; badgeClass = "bg-rose-900 bg-opacity-40 text-rose-400 border-rose-700";
+                }
+
+                html += `
+                <div id="film-${index+1}" class="film-card group bg-gray-900 border border-gray-700 p-3 rounded-xl shadow-md cursor-grab hover:scale-[1.03] hover:border-[--oscar-gold] transition-all flex justify-between items-center ${colorClass}" draggable="true" ondragstart="drag(event)" data-duration="${totalSecs}">
+                    <div class="flex flex-col pr-2 overflow-hidden w-full ml-1">
+                        <span class="font-bold text-gray-100 text-[14px] truncate" title="${movie.title}">${movie.title}</span>
+                        <span class="text-[11px] mt-0.5 text-gray-400 group-hover:text-[--oscar-gold] transition-colors duration-300 truncate">
+                            🎞️ ${movie.prod}
+                        </span>
+                    </div>
+                    <span class="text-xs px-2 py-1.5 rounded-lg border font-medium whitespace-nowrap shrink-0 ml-2 ${badgeClass}">
+                        ⏱ ${movie.time}
+                    </span>
+                </div>`;
+            });
+            pool.innerHTML = html;
+        }
+
+        // ฟังก์ชันสร้างกล่องรอบฉายฝั่งขวา
+        function renderRounds() {
+            const container = document.getElementById('rounds-container');
+            let html = '';
+
+            for (let i = 1; i <= 5; i++) {
+                const round = scheduleData[i-1];
+                html += `
+                <div class="p-5 rounded-2xl shadow-2xl border-t-8 flex flex-col transition-all duration-300 relative" style="background-color: #050505; border-color: var(--main-red); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+                    <div class="p-3 rounded-lg mb-4 relative" style="background-color: var(--main-red);">
+                        <button onclick="resetRound(${i})" class="absolute top-2 right-2 p-1.5 rounded-full bg-black bg-opacity-40 hover:bg-red-700 text-gray-300 hover:text-white border border-transparent transition-all duration-500 hover:border-gray-400 hover:-rotate-180" title="รีเซ็ตรอบที่ ${i}">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                            </svg>
+                        </button>
+                        <div class="flex flex-col gap-2 text-center mt-1">
+                            <h2 class="text-lg font-bold oscar-title shadow-text" style="color: var(--oscar-gold); text-shadow: 1px 1px 2px rgba(0,0,0,0.6);">🍿 โปรแกรมฉาย รอบที่ ${i}</h2>
+                            <div class="text-xs text-gray-300 mb-1 border-b border-gray-500 pb-2 border-opacity-50">
+                                กำหนดการ: <span class="font-bold text-white">${round.start} - ${round.end} น.</span>
+                            </div>
+                            <div class="flex items-center justify-center gap-3 bg-black bg-opacity-40 p-2 rounded-md mt-1">
+                                <div class="flex items-center gap-1.5">
+                                    <span class="text-xs text-gray-300 font-semibold">เริ่ม:</span>
+                                    <input type="time" step="1" id="start-time-${i}" value="${round.start}:00" class="text-xs" onchange="updateTotals()">
+                                </div>
+                                <div class="flex items-center gap-1.5">
+                                    <span class="text-xs text-gray-300 font-semibold">จบ:</span>
+                                    <input type="time" step="1" id="end-time-${i}" value="${round.start}:00" class="text-xs border-gray-600 bg-black opacity-60 text-gray-500 cursor-not-allowed transition-colors" readonly>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mb-4 text-xs font-semibold p-2.5 rounded-xl text-center border shadow-inner transition-colors duration-300 flex flex-col justify-center" id="total-box-${i}" style="background-color: #0A0A0A; color: var(--oscar-gold); border-color: #222;">
+                        <div id="total-${i}" class="text-gray-300">เวลารวมภาพยนตร์ <span class="text-xl text-white font-bold">0</span> นาที <span class="text-xl text-white font-bold">0</span> วินาที</div>
+                        <div id="warning-${i}" class="hidden mt-2 p-1.5 bg-red-900 bg-opacity-80 text-white border border-red-500 rounded text-[11px] animate-pulse">
+                            ⚠️ เวลาฉายเกินกำหนด (${round.end} น.)
+                        </div>
+                    </div>
+                    <div id="round-${i}" class="min-h-zone flex-1 bg-black bg-opacity-60 rounded-xl p-3 border-2 border-dashed border-gray-800 flex flex-col gap-2.5 transition-colors duration-300" ondragover="allowDrop(event)" ondrop="drop(event, 'round-${i}')">
+                    </div>
+                </div>`;
+            }
+            container.innerHTML = html;
+        }
+
+        // ระบบ Drag & Drop
+        function allowDrop(ev) { ev.preventDefault(); }
+        
+        function drag(ev) {
+            ev.dataTransfer.setData("text", ev.target.id);
+            setTimeout(() => ev.target.classList.add('dragging'), 0);
+            document.querySelectorAll('.min-h-zone:not(#pool)').forEach(zone => {
+                zone.style.borderColor = 'var(--oscar-gold)';
+                zone.style.backgroundColor = 'rgba(212, 175, 55, 0.03)';
+            });
+        }
+        
+        document.addEventListener('dragend', (ev) => {
+            if (ev.target.classList.contains('film-card')) ev.target.classList.remove('dragging');
+            document.querySelectorAll('.min-h-zone').forEach(zone => {
+                zone.style.borderColor = '#333';
+                zone.style.backgroundColor = '';
+            });
+        });
+        
+        function drop(ev, targetId) {
+            ev.preventDefault();
+            const data = ev.dataTransfer.getData("text");
+            const draggedElement = document.getElementById(data);
+            const dropzone = document.getElementById(targetId) || ev.target.closest('div[ondrop]');
+            
+            if (dropzone && dropzone.id !== draggedElement.parentNode.id) {
+                dropzone.appendChild(draggedElement);
+                
+                // จัดเรียงถ้าลากกลับมาที่ Pool
+                if (dropzone.id === 'pool') {
+                    const allCards = Array.from(dropzone.children);
+                    allCards.sort((a, b) => parseInt(a.getAttribute('data-duration')) - parseInt(b.getAttribute('data-duration')));
+                    allCards.forEach(card => dropzone.appendChild(card));
+                }
+                updateTotals();
+            }
+        }
+
+        // คำนวณเวลา
+        function updateTotals() {
+            for (let i = 1; i <= 5; i++) {
+                const roundDiv = document.getElementById(`round-${i}`);
+                const totalBox = document.getElementById(`total-box-${i}`);
+                const warningBox = document.getElementById(`warning-${i}`);
+                const endTimeInput = document.getElementById(`end-time-${i}`);
+                const totalDisplay = document.getElementById(`total-${i}`);
+                let totalSecondsAll = 0;
+                
+                Array.from(roundDiv.children).forEach(card => {
+                    totalSecondsAll += parseInt(card.getAttribute('data-duration') || 0);
+                });
+
+                const displayMinutes = Math.floor(totalSecondsAll / 60);
+                const displaySeconds = totalSecondsAll % 60;
+                totalDisplay.innerHTML = `เวลารวมภาพยนตร์ <span class="text-xl text-white font-bold">${displayMinutes}</span> นาที <span class="text-xl text-white font-bold">${displaySeconds}</span> วินาที`;
+
+                const startTimeInput = document.getElementById(`start-time-${i}`).value;
+                if (startTimeInput) {
+                    const timeParts = startTimeInput.split(':').map(Number);
+                    const hours = timeParts[0] || 0; const minutes = timeParts[1] || 0; const seconds = timeParts[2] || 0;
+                    
+                    const dateObj = new Date();
+                    dateObj.setHours(hours); dateObj.setMinutes(minutes); dateObj.setSeconds(seconds + totalSecondsAll); 
+
+                    const endHours = String(dateObj.getHours()).padStart(2, '0');
+                    const endMinutes = String(dateObj.getMinutes()).padStart(2, '0');
+                    const endSeconds = String(dateObj.getSeconds()).padStart(2, '0');
+                    const actualEndTimeStr = `${endHours}:${endMinutes}:${endSeconds}`;
+                    
+                    endTimeInput.value = actualEndTimeStr;
+
+                    const actualEndSecs = hhmmssToSeconds(actualEndTimeStr);
+                    const fixedEndSecs = hhmmssToSeconds(scheduleData[i-1].end + ":00");
+
+                    if (actualEndSecs > fixedEndSecs) {
+                        totalBox.style.backgroundColor = 'rgba(255, 0, 0, 0.15)'; totalBox.style.borderColor = '#FF3333';
+                        warningBox.classList.remove('hidden');
+                        endTimeInput.style.color = '#FF3333'; endTimeInput.style.borderColor = '#FF3333';
+                    } else if (totalSecondsAll > 0) {
+                        totalBox.style.backgroundColor = 'rgba(16, 185, 129, 0.15)'; totalBox.style.borderColor = '#10B981';
+                        warningBox.classList.add('hidden');
+                        endTimeInput.style.color = '#9CA3AF'; endTimeInput.style.borderColor = '#4B5563';
+                    } else {
+                        totalBox.style.backgroundColor = '#0A0A0A'; totalBox.style.borderColor = '#222';
+                        warningBox.classList.add('hidden');
+                        endTimeInput.style.color = '#6B7280'; endTimeInput.style.borderColor = '#4B5563';
+                    }
+                }
+            }
+            
+            const poolDiv = document.getElementById('pool');
+            document.getElementById('unassigned-count').innerText = `${poolDiv.children.length} เรื่อง`;
+        }
+
+        // รีเซ็ตรอบ
+        function resetRound(roundId) {
+            const roundDiv = document.getElementById(`round-${roundId}`);
+            const pool = document.getElementById('pool');
+            while (roundDiv.firstChild) { pool.appendChild(roundDiv.firstChild); }
+            const allCards = Array.from(pool.children);
+            allCards.sort((a, b) => parseInt(a.getAttribute('data-duration')) - parseInt(b.getAttribute('data-duration')));
+            allCards.forEach(card => pool.appendChild(card));
+            updateTotals();
+        }
+
+        // รีเซ็ตกระดานทั้งหมด
+        function resetBoard() {
+            const pool = document.getElementById('pool');
+            const allCards = Array.from(document.querySelectorAll('.film-card'));
+            allCards.sort((a, b) => parseInt(a.getAttribute('data-duration')) - parseInt(b.getAttribute('data-duration')));
+            allCards.forEach(card => pool.appendChild(card));
+            updateTotals();
+        }
+
+        // เริ่มต้นแอป
+        window.onload = function() {
+            renderMovies();
+            renderRounds();
+            updateTotals();
+        };
+    </script>
+</body>
+</html>
